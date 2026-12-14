@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14130f"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TRT Log"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg">
+<title>TRT Shot Log</title>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14130f;--card:#1e1c17;--line:#34312a;--tx:#f1ece2;--mut:#9c958a;--acc:#d9a441;--ok:#7fb069;--bad:#e07a5f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 Satoshi,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 90px}
+header{padding:20px 18px 8px}h1{font-size:22px;margin:0}header p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.wrap{padding:0 14px;max-width:640px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.next{display:flex;justify-content:space-between;align-items:center;gap:10px}.next b{font-size:20px;display:block}.lbl{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{background:var(--bg);border-radius:10px;padding:10px;text-align:center}.stats b{display:block;font-size:17px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}
+label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+input,select,textarea{background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;font-size:16px;width:100%}
+textarea{min-height:60px}
+.btn{background:var(--acc);color:#14130f;border:0;border-radius:12px;padding:14px;font:700 16px Satoshi,sans-serif;width:100%}
+.ghost{background:transparent;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:13px}
+.entry{border-top:1px solid var(--line);padding:12px 0}.entry:first-child{border:0}
+.row{display:flex;justify-content:space-between;gap:8px}.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tag{background:var(--bg);border-radius:20px;padding:3px 9px;font-size:12px;color:var(--mut)}
+.note{color:var(--mut);font-size:13px;margin-top:6px}.acts{display:flex;gap:6px}
+.over{color:var(--bad)}.soon{color:var(--acc)}.good{color:var(--ok)}
+.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0f0e0b;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;background:none;border:0;color:var(--mut);padding:14px;font:500 14px Satoshi,sans-serif}.tabs .on{color:var(--acc)}
+.hide{display:none}h2{font-size:16px;margin:0 0 10px}.empty{color:var(--mut);text-align:center;padding:20px}
+</style></head><body>
+<header><h1>TRT Shot Log</h1><p>Saved privately on this phone</p></header>
+<div class="wrap">
+<section id="home">
+ <div class="card next"><div><span class="lbl">Next shot due</span><b id="nextDate">—</b><span id="nextNote" class="note"></span></div><div style="text-align:right"><span class="lbl">Suggested site</span><b id="nextSite" style="font-size:15px">—</b></div></div>
+ <div class="card"><h2>Log a shot</h2>
+ <form id="f">
+  <label>Date<input type="date" name="date" required></label>
+  <label>Time<input type="time" name="time" required></label>
+  <label>Dose (mg)<input type="number" step="0.1" name="mg" inputmode="decimal" placeholder="e.g. 100"></label>
+  <label>Volume (mL)<input type="number" step="0.01" name="ml" inputmode="decimal" placeholder="e.g. 0.5"></label>
+  <label>Medication<select name="med"><option>Cypionate</option><option>Enanthate</option><option>Propionate</option><option>Other</option></select></label>
+  <label>Strength (mg/mL)<input type="number" name="conc" inputmode="decimal" placeholder="200"></label>
+  <label>Method<select name="method"><option>IM</option><option>SubQ</option></select></label>
+  <label>Injection site<select name="site"><option>Left glute</option><option>Right glute</option><option>Left thigh</option><option>Right thigh</option><option>Left delt</option><option>Right delt</option><option>Left belly</option><option>Right belly</option></select></label>
+  <label>Needle (gauge/length)<input name="needle" placeholder="25g 1&quot;"></label>
+  <label>Vial lot #<input name="lot" placeholder="optional"></label>
+  <label>Pain (0-10)<input type="number" min="0" max="10" name="pain" inputmode="numeric"></label>
+  <label>Days until next<input type="number" name="every" inputmode="numeric" value="7"></label>
+  <label class="full">Side effects / how you feel<input name="fx" placeholder="energy, mood, sleep, acne, swelling..."></label>
+  <label class="full">Notes<textarea name="notes" placeholder="Labs, BP, weight, anything else"></textarea></label>
+  <button class="btn full" id="save">Save shot</button>
+ </form></div>
+</section>
+<section id="hist" class="hide">
+ <div class="card stats"><div><span class="lbl">Shots</span><b id="sCount">0</b></div><div><span class="lbl">Last 30 days</span><b id="s30">0 mg</b></div><div><span class="lbl">Avg gap</span><b id="sGap">—</b></div></div>
+ <div class="card"><div class="row" style="margin-bottom:8px"><h2>History</h2><div class="acts"><button class="ghost" id="csv">Export CSV</button></div></div><div id="list"></div></div>
+ <div class="card"><h2>Lab results</h2><form id="lf">
+  <label>Date<input type="date" name="date" required></label>
+  <label>Total T (ng/dL)<input type="number" name="tt" inputmode="decimal"></label>
+  <label>Free T (pg/mL)<input type="number" step="0.1" name="ft" inputmode="decimal"></label>
+  <label>Hematocrit (%)<input type="number" step="0.1" name="hct" inputmode="decimal"></label>
+  <label>Estradiol (pg/mL)<input type="number" step="0.1" name="e2" inputmode="decimal"></label>
+  <label>PSA (ng/mL)<input type="number" step="0.01" name="psa" inputmode="decimal"></label>
+  <label>Blood pressure<input name="bp" placeholder="120/80"></label>
+  <label>Weight (lb)<input type="number" step="0.1" name="wt" inputmode="decimal"></label>
+  <button class="btn full">Save labs</button></form><div id="labs" style="margin-top:10px"></div></div>
+</section>
+</div>
+<nav class="tabs"><button class="on" data-t="home">Log</button><button data-t="hist">History & Labs</button></nav>
+<script>
+const K='trt_shots',L='trt_labs',SITES=['Left glute','Right glute','Left thigh','Right thigh','Left delt','Right delt','Left belly','Right belly'];
+let shots=JSON.parse(localStorage.getItem(K)||'[]'),labs=JSON.parse(localStorage.getItem(L)||'[]'),editId=null;
+const f=document.getElementById('f'),$=id=>document.getElementById(id);
+const save=()=>{localStorage.setItem(K,JSON.stringify(shots));localStorage.setItem(L,JSON.stringify(labs))};
+const ts=s=>new Date(s.date+'T'+(s.time||'00:00'));
+const fmt=d=>d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function resetForm(){f.reset();const n=new Date();f.date.value=n.toLocaleDateString('en-CA');f.time.value=n.toTimeString().slice(0,5);
+ const last=sorted()[0];if(last){['mg','ml','med','conc','method','needle','lot','every'].forEach(k=>{if(last[k])f[k].value=last[k]});f.site.value=SITES[(SITES.indexOf(last.site)+1)%SITES.length]}
+ editId=null;$('save').textContent='Save shot'}
+const sorted=()=>[...shots].sort((a,b)=>ts(b)-ts(a));
+f.ml.oninput=()=>{if(f.conc.value&&f.ml.value)f.mg.value=+(f.ml.value*f.conc.value).toFixed(1)};
+f.conc.oninput=f.ml.oninput;
+f.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));
+ if(editId){Object.assign(shots.find(s=>s.id==editId),d)}else{d.id=Date.now();shots.push(d)}save();resetForm();render();
+ $('save').textContent='Saved ✓';setTimeout(()=>$('save').textContent='Save shot',1500)};
+function render(){const s=sorted(),last=s[0];
+ if(last){const due=ts(last);due.setDate(due.getDate()+(+last.every||7));const days=Math.ceil((due-new Date())/864e5);
+  $('nextDate').textContent=fmt(due);$('nextNote').textContent=days<0?`Overdue by ${-days} day${days==-1?'':'s'}`:days==0?'Due today':`In ${days} day${days==1?'':'s'}`;
+  $('nextNote').className='note '+(days<0?'over':days<=1?'soon':'good');$('nextSite').textContent=SITES[(SITES.indexOf(last.site)+1)%SITES.length]}
+ $('sCount').textContent=s.length;
+ $('s30').textContent=s.filter(x=>new Date()-ts(x)<30*864e5).reduce((a,x)=>a+(+x.mg||0),0)+' mg';
+ if(s.length>1){$('sGap').textContent=((ts(s[0])-ts(s[s.length-1]))/864e5/(s.length-1)).toFixed(1)+' d'}
+ $('list').innerHTML=s.length?s.map(x=>`<div class="entry"><div class="row"><div><b>${fmt(ts(x))}</b> · ${esc(x.time)}</div><div class="acts"><button class="ghost" onclick="edit(${x.id})">Edit</button><button class="ghost" onclick="del(${x.id})">Delete</button></div></div>
+ <div class="tags"><span class="tag">${esc(x.mg||'?')} mg</span>${x.ml?`<span class="tag">${esc(x.ml)} mL</span>`:''}<span class="tag">${esc(x.med)}</span><span class="tag">${esc(x.method)}</span><span class="tag">${esc(x.site)}</span>${x.pain!==''&&x.pain!=null?`<span class="tag">Pain ${esc(x.pain)}/10</span>`:''}${x.lot?`<span class="tag">Lot ${esc(x.lot)}</span>`:''}</div>
+ ${x.fx?`<div class="note">Felt: ${esc(x.fx)}</div>`:''}${x.notes?`<div class="note">${esc(x.notes)}</div>`:''}</div>`).join(''):'<div class="empty">No shots logged yet</div>';
+ $('labs').innerHTML=[...labs].sort((a,b)=>b.date.localeCompare(a.date)).map(l=>`<div class="entry"><div class="row"><b>${esc(l.date)}</b><button class="ghost" onclick="delLab(${l.id})">Delete</button></div><div class="tags">${[['tt','Total T','ng/dL'],['ft','Free T','pg/mL'],['hct','HCT','%'],['e2','E2','pg/mL'],['psa','PSA',''],['bp','BP',''],['wt','Wt','lb']].filter(([k])=>l[k]).map(([k,n,u])=>`<span class="tag">${n} ${esc(l[k])}${u}</span>`).join('')}</div></div>`).join('')}
+window.edit=id=>{const x=shots.find(s=>s.id==id);Object.keys(x).forEach(k=>{if(f[k])f[k].value=x[k]});editId=id;$('save').textContent='Update shot';tab('home');scrollTo(0,0)};
+window.del=id=>{if(confirm('Delete this shot?')!==false){shots=shots.filter(s=>s.id!=id);save();render()}};
+window.delLab=id=>{labs=labs.filter(s=>s.id!=id);save();render()};
+$('lf').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.id=Date.now();labs.push(d);save();e.target.reset();render()};
+$('csv').onclick=()=>{const c=['date','time','mg','ml','med','conc','method','site','needle','lot','pain','fx','notes'];
+ const t=[c.join(',')].concat(sorted().map(x=>c.map(k=>'"'+String(x[k]??'').replace(/"/g,'""')+'"').join(','))).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='trt-shots.csv';a.click()};
+function tab(t){document.querySelectorAll('section').forEach(s=>s.classList.toggle('hide',s.id!=t));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==t))}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+resetForm();render();
+</script></body></html>
